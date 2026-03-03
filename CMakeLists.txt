@@ -107,6 +107,7 @@ include(GNUInstallDirs)
 
 # Build DOCUMENTATION (not in ALL target and only if Doxygen is found)
 option(BUILD_DOC "Build the HTML documentation (with doxygen if available)." OFF)
+option(OPENJPEG_SKIP_INSTALL "Disable openjpeg installation" ON)
 
 set(OPENJPEG_INSTALL_SUBDIR "${PROJECT_NAME}-${OPENJPEG_VERSION_MAJOR}.${OPENJPEG_VERSION_MINOR}")
 
@@ -293,22 +294,24 @@ if(BUILD_TESTING)
 endif()
 
 #-----------------------------------------------------------------------------
-# install all targets referenced as OPENJPEGTargets (relocatable with CMake 3.0+)
-install(EXPORT OpenJPEGTargets DESTINATION ${OPENJPEG_INSTALL_PACKAGE_DIR})
-include(CMakePackageConfigHelpers)
-configure_package_config_file(${CMAKE_CURRENT_LIST_DIR}/cmake/OpenJPEGConfig.cmake.in
-  ${OPENJPEG_BINARY_DIR}/OpenJPEGConfig.cmake
-  INSTALL_DESTINATION ${OPENJPEG_INSTALL_PACKAGE_DIR}
-  PATH_VARS CMAKE_INSTALL_INCLUDEDIR)
-write_basic_package_version_file(
-  ${OPENJPEG_BINARY_DIR}/OpenJPEGConfigVersion.cmake
-  COMPATIBILITY SameMajorVersion
-  VERSION ${OPENJPEG_VERSION})
-install(
-  FILES
+if(NOT OPENJPEG_SKIP_INSTALL)
+  # install all targets referenced as OPENJPEGTargets (relocatable with CMake 3.0+)
+  install(EXPORT OpenJPEGTargets DESTINATION ${OPENJPEG_INSTALL_PACKAGE_DIR})
+  include(CMakePackageConfigHelpers)
+  configure_package_config_file(${CMAKE_CURRENT_LIST_DIR}/cmake/OpenJPEGConfig.cmake.in
     ${OPENJPEG_BINARY_DIR}/OpenJPEGConfig.cmake
+    INSTALL_DESTINATION ${OPENJPEG_INSTALL_PACKAGE_DIR}
+    PATH_VARS CMAKE_INSTALL_INCLUDEDIR)
+  write_basic_package_version_file(
     ${OPENJPEG_BINARY_DIR}/OpenJPEGConfigVersion.cmake
-  DESTINATION ${OPENJPEG_INSTALL_PACKAGE_DIR})
+    COMPATIBILITY SameMajorVersion
+    VERSION ${OPENJPEG_VERSION})
+  install(
+    FILES
+      ${OPENJPEG_BINARY_DIR}/OpenJPEGConfig.cmake
+      ${OPENJPEG_BINARY_DIR}/OpenJPEGConfigVersion.cmake
+    DESTINATION ${OPENJPEG_INSTALL_PACKAGE_DIR})
+endif()
 
 #-----------------------------------------------------------------------------
 

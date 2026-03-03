@@ -62,11 +62,13 @@ foreach(exe opj_decompress opj_compress opj_dump)
       target_link_libraries(${exe} rt)
     endif()
   endif()
-  # Install exe
-  install(TARGETS ${exe}
-    EXPORT OpenJPEGTargets
-    DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT Applications
-  )
+  if(NOT OPENJPEG_SKIP_INSTALL)
+   # Install exe
+   install(TARGETS ${exe}
+     EXPORT OpenJPEGTargets
+     DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT Applications
+   )
+  endif()
   if(OPJ_USE_DSYMUTIL)
     add_custom_command(TARGET ${exe} POST_BUILD
     COMMAND "dsymutil" "$<TARGET_FILE:${exe}>"
